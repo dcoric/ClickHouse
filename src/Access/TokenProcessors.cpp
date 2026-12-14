@@ -269,15 +269,25 @@ bool JwksJwtProcessor::resolveAndValidate(TokenCredentials & credentials) const
         }
         credentials.setUserName(user_name);
 
-        /// Role names come from the configured roles claim, which must be a JSON array of
-        /// strings. A missing claim is fine — the user simply gets only the common roles.
+        /// Some identity providers emit a single role as a string instead of a one-element array.
         if (decoded.has_payload_claim(options.roles_claim))
         {
+            const auto claim = decoded.get_payload_claim(options.roles_claim);
             std::set<String> roles;
-            for (const auto & role : decoded.get_payload_claim(options.roles_claim).as_array())
+            if (claim.get_type() == jwt::json::type::string)
             {
-                if (role.is<std::string>())
-                    roles.insert(role.get<std::string>());
+                const auto role = claim.as_string();
+                if (role.empty())
+                    return false;
+                roles.insert(role);
+            }
+            else
+            {
+                for (const auto & role : claim.as_array())
+                {
+                    if (role.is<std::string>())
+                        roles.insert(role.get<std::string>());
+                }
             }
             credentials.setGroups(roles);
         }

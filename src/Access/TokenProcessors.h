@@ -58,7 +58,7 @@ public:
     {
         /// Payload claim used as the ClickHouse username.
         String username_claim = "sub";
-        /// Payload claim holding a JSON array of ClickHouse role names.
+        /// Payload claim holding one role name or an array of role names.
         String roles_claim = "clickhouse:roles";
         /// Required `iss` (must be present and match). Mandatory.
         String expected_issuer;

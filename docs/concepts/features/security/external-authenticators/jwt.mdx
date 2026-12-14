@@ -54,7 +54,7 @@ The `kid` (key ID) header claim is also required when JWKS-based key resolution 
 | Claim | Default name | Description | Supported |
 |---|---|---|---|
 | Grants | `clickhouse:grants` | A JSON array of SQL `GRANT` fragments, e.g. `["SELECT ON db.*", "INSERT ON db.table1"]`. Each element is parsed as the body of a `GRANT` statement. | <CloudOnlyBadge/> |
-| Roles | `clickhouse:roles` | A JSON array of role names to assign, e.g. `["analyst", "reader"]`. | |
+| Roles | `clickhouse:roles` | A JSON array of role names to assign, e.g. `["analyst", "reader"]`. Self-managed deployments also accept a single role name as a nonempty string. | |
 The default claim names can be remapped to custom claim names if your identity provider uses different naming conventions.
 
 ### Example token header and payload {#example-token-header-and-payload}
@@ -327,7 +327,7 @@ For reference, here is a list of all configuration options with defaults shown.
 | `expected_typ` | empty | Required JOSE `typ` header value. Empty disables the check; a startup warning is logged when unset. |
 | `verifier_leeway` | `60` | Allowed clock skew, in seconds, applied to the `exp` / `nbf` / `iat` time checks. |
 | `username_claim` | `sub` | Payload claim whose value becomes the subject of the provisioned username. |
-| `roles_claim` | `clickhouse:roles` | Payload claim holding a JSON array of ClickHouse role names. |
+| `roles_claim` | `clickhouse:roles` | Payload claim holding an array of role names or a single nonempty string. The string `"reader"` is equivalent to `["reader"]`. Commas in a string are part of the role name. |
 | `claims` | — | Section of extra required claims. Each child's value is a JSON literal matched against the token payload by type and value (strings must be quoted, e.g.
 `<department>"engineering"</department>`). |
 | `token_cache_lifetime` | `3600` | Caps the TTL, in seconds, of the validated-token cache entry this processor produces. |

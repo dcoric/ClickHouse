@@ -130,14 +130,10 @@ def test_stable_uuid_and_name_across_relogin(started_cluster):
     assert id1 == id2
 
 
-def test_roles_mapping_and_common_roles(started_cluster):
-    # 'idp-admins' is renamed to 'ch_admin'; 'token_common_role' is always granted.
-    token = make_token(sub="bob", roles=["idp-admins"])
-    roles = http_query("SELECT arraySort(currentRoles())", token).strip()
-    assert roles == "['ch_admin','token_common_role']"
-
-    # Bare `ch_admin` role should still get granted
-    token = make_token(sub="bob", roles=["ch_admin"])
+@pytest.mark.parametrize("roles_claim", [["idp-admins"], "idp-admins", ["ch_admin"]])
+def test_roles_mapping_and_common_roles(started_cluster, roles_claim):
+    # Both the mapped name and the direct name grant ch_admin alongside the common role.
+    token = make_token(sub="bob", roles=roles_claim)
     roles = http_query("SELECT arraySort(currentRoles())", token).strip()
     assert roles == "['ch_admin','token_common_role']"
 
